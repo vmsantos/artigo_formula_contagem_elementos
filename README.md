@@ -125,7 +125,7 @@ Limitações: o modelo ignora a largura das juntas, e quando `a` não divide `X`
 A fórmula `[(x^2 + x) + (y^2 + y)] - (y - x)^2` fornece uma expressão compacta e matematicamente elegante para problemas de contagem linear em estruturas retangulares. Sua derivação a partir de princípios combinatórios e sua aplicabilidade em contextos práticos destacam sua utilidade. A identidade deve ser avaliada em inteiros, e a generalização para elementos não unitários exige pesar cada segmento pelo seu próprio comprimento (Seção 4.3). Para o rejunte, a fórmula serve como estimativa, e o modelo com cruzamentos dá o volume com mais precisão. Com esses cuidados, a fórmula é uma ferramenta versátil para engenheiros e matemáticos.
 
 ## Revisão (dezembro de 2026)
-Uma formalização em Lean 4 com a biblioteca Mathlib (diretório `lean/` da branch `lean-formalizacao`) verificou as contagens e os exemplos e levou às seguintes correções em relação à versão anterior:
+Uma formalização em Lean 4 com a biblioteca Mathlib (diretório `lean/` deste repositório) verificou as contagens e os exemplos e levou às seguintes correções em relação à versão anterior:
 - **Seção 3**: acrescentado o domínio da identidade. Ela vale em inteiros; com naturais e subtração truncada falha quando `x > y`.
 - **Seção 3.1**: a interpretação anterior ("`x^2 + x` são os palitos horizontais se cada quadrado fosse independente") não confere, pois `xy` quadrados independentes teriam `4xy` palitos. Foi substituída pela leitura com grades quadradas.
 - **Seção 4.1**: o modelo original foi mantido como estimativa, e o refinamento com os cruzamentos das juntas foi acrescentado. O valor com margem passou a ser escrito como `5,874 ≈ 5,87` litros.
