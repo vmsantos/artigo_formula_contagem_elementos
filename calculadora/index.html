@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de contagem e rejunte</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --txt: #1f2328; --sub: #5f6670;
+    --borda: #d9dce1; --h: #1f8fd1; --v: #e08a1e; --junta: #1e9e8f; --cruz: #d9473f; --ok: #2e8b4e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1419; --card: #171d24; --txt: #e8eaed; --sub: #9aa0a6; --borda: #2b333d;
+            --h: #4fc3f7; --v: #ffb74d; --junta: #26a69a; --cruz: #ef5350; --ok: #81c784; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--txt);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--sub); margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: minmax(260px, 340px) 1fr; gap: 20px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 16px 18px; }
+  h2 { font-size: 1rem; margin: 0 0 12px; color: var(--sub); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  label { display: block; margin: 0 0 12px; font-size: .95rem; }
+  label span { display: block; margin-bottom: 4px; }
+  input { width: 100%; padding: 8px 10px; font: inherit; color: var(--txt); background: var(--bg);
+          border: 1px solid var(--borda); border-radius: 8px; }
+  input:focus { outline: 2px solid var(--h); outline-offset: 1px; }
+  input.erro { border-color: var(--cruz); }
+  .dica { color: var(--sub); font-size: .82rem; margin-top: -6px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 0; border-bottom: 1px solid var(--borda); vertical-align: top; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 12px; }
+  td .f { display: block; color: var(--sub); font-size: .8rem; }
+  tr.destaque td { font-weight: 700; }
+  .h { color: var(--h); } .v { color: var(--v); } .j { color: var(--junta); } .c { color: var(--cruz); } .ok { color: var(--ok); }
+  .secao + .secao { margin-top: 18px; }
+  svg { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .msg { color: var(--cruz); font-size: .9rem; min-height: 1.2em; }
+  footer { color: var(--sub); font-size: .82rem; margin-top: 20px; }
+  button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--borda);
+           background: var(--bg); color: var(--txt); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Calculadora de contagem e rejunte</h1>
+  <p class="sub">Grade de <b>x</b> peças na horizontal por <b>y</b> na vertical. Usa as fórmulas do artigo, verificadas em Lean 4.</p>
+
+  <div class="grid">
+    <section class="card" aria-label="Dados">
+      <h2>Dados</h2>
+      <label><span>x: peças na horizontal</span><input id="x" inputmode="numeric" value="10"></label>
+      <label><span>y: peças na vertical</span><input id="y" inputmode="numeric" value="8"></label>
+      <label><span>Lado da peça (m)</span><input id="L" inputmode="decimal" value="0,3"></label>
+      <label><span>Largura da junta (mm)</span><input id="w" inputmode="decimal" value="10"></label>
+      <label><span>Profundidade da junta (mm)</span><input id="p" inputmode="decimal" value="10"></label>
+      <label><span>Margem para desperdício (%)</span><input id="m" inputmode="decimal" value="10"></label>
+      <p class="dica">Aceita vírgula ou ponto. O modelo supõe peças quadradas e juntas também na borda.</p>
+      <button type="button" id="exemplo">Voltar ao exemplo do artigo</button>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+
+    <section class="card" aria-label="Resultados">
+      <div class="secao">
+        <h2>Contagem</h2>
+        <table>
+          <tr><td class="h">Horizontais<span class="f">x(y + 1)</span></td><td class="n" id="rH"></td></tr>
+          <tr><td class="v">Verticais<span class="f">y(x + 1)</span></td><td class="n" id="rV"></td></tr>
+          <tr class="destaque"><td>Total N<span class="f">2xy + x + y</span></td><td class="n" id="rN"></td></tr>
+          <tr><td>Internas<span class="f">x(y − 1) + y(x − 1)</span></td><td class="n" id="rI"></td></tr>
+          <tr><td>Na borda<span class="f">2x + 2y</span></td><td class="n" id="rB"></td></tr>
+          <tr><td>Forma original F<span class="f">[(x² + x) + (y² + y)] − (y − x)², em inteiros</span></td><td class="n" id="rF"></td></tr>
+          <tr><td>Cruzamentos<span class="f">(x + 1)(y + 1)</span></td><td class="n" id="rC"></td></tr>
+        </table>
+      </div>
+      <div class="secao">
+        <h2>Rejunte</h2>
+        <table>
+          <tr><td>Comprimento das juntas<span class="f">L · N</span></td><td class="n" id="rComp"></td></tr>
+          <tr><td class="j">Volume estimado<span class="f">w · p · L · N</span></td><td class="n" id="rVe"></td></tr>
+          <tr><td class="c">Cruzamentos<span class="f">p · w² · (x + 1)(y + 1)</span></td><td class="n" id="rVc"></td></tr>
+          <tr class="destaque"><td class="ok">Volume refinado<span class="f">estimado + cruzamentos</span></td><td class="n" id="rVr"></td></tr>
+          <tr><td>Estimado com margem</td><td class="n" id="rVem"></td></tr>
+          <tr class="destaque"><td>Refinado com margem</td><td class="n" id="rVrm"></td></tr>
+          <tr><td>Diferença do estimado<span class="f">quanto a estimativa fica abaixo do refinado</span></td><td class="n" id="rDif"></td></tr>
+        </table>
+      </div>
+      <div class="secao">
+        <h2>Desenho</h2>
+        <div id="desenho"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>Fórmulas do artigo “Uma Fórmula Combinatória para Contagem de Elementos Lineares em Grades Retangulares”, Seções 2 e 4.1. A contagem usa inteiros exatos; volumes em ponto flutuante.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var ids = ["x", "y", "L", "w", "p", "m"];
+  var el = {};
+  ids.forEach(function (k) { el[k] = document.getElementById(k); });
+
+  function num(s) {
+    s = String(s).trim().replace(/\s/g, "");
+    if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", ".");
+    if (s === "" || !/^-?\d*\.?\d+$/.test(s)) return NaN;
+    return Number(s);
+  }
+  function fmt(v, casas) {
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: casas });
+  }
+  function inteiro(v) { return v.toLocaleString("pt-BR"); }
+  function vol(m3) { return fmt(m3 * 1000, 4) + " L<span class=\"f\">" + fmt(m3, 8) + " m³</span>"; }
+  function set(id, html) { document.getElementById(id).innerHTML = html; }
+
+  function desenhar(x, y, Lm, wm) {
+    var box = document.getElementById("desenho");
+    if (x > 60 || y > 60) { box.innerHTML = "<p class=\"dica\">Grade grande demais para desenhar (até 60 × 60).</p>"; return; }
+    // junta desenhada com proporção real, mas no mínimo 12% da peça para aparecer
+    var s = 10, g = Math.max(s * wm / Lm, s * 0.12);
+    var W = x * s + (x + 1) * g, H = y * s + (y + 1) * g;
+    var out = ["<svg viewBox=\"0 0 " + W.toFixed(2) + " " + H.toFixed(2) + "\" role=\"img\" aria-label=\"Grade de " + x + " por " + y + " peças com juntas e cruzamentos\">"];
+    out.push("<rect width=\"" + W + "\" height=\"" + H + "\" fill=\"var(--junta)\"/>");
+    for (var j = 0; j < y; j++) for (var i = 0; i < x; i++)
+      out.push("<rect x=\"" + (g + i * (s + g)).toFixed(2) + "\" y=\"" + (g + j * (s + g)).toFixed(2) + "\" width=\"" + s + "\" height=\"" + s + "\" fill=\"var(--borda)\"/>");
+    for (j = 0; j <= y; j++) for (i = 0; i <= x; i++)
+      out.push("<rect x=\"" + (i * (s + g)).toFixed(2) + "\" y=\"" + (j * (s + g)).toFixed(2) + "\" width=\"" + g.toFixed(2) + "\" height=\"" + g.toFixed(2) + "\" fill=\"var(--cruz)\"/>");
+    out.push("</svg><p class=\"dica\">Verde: juntas. Vermelho: cruzamentos. Largura da junta ampliada quando é fina demais para ver.</p>");
+    box.innerHTML = out.join("");
+  }
+
+  function calcular() {
+    var v = {}, ruim = [];
+    ids.forEach(function (k) {
+      v[k] = num(el[k].value);
+      var ok = isFinite(v[k]) && v[k] >= 0;
+      if ((k === "x" || k === "y") && !(Number.isInteger(v[k]) && v[k] >= 1 && v[k] <= 100000)) ok = false;
+      el[k].classList.toggle("erro", !ok);
+      el[k].setAttribute("aria-invalid", ok ? "false" : "true");
+      if (!ok) ruim.push(k);
+    });
+    var msg = document.getElementById("msg");
+    if (ruim.length) { msg.textContent = "Confira os campos marcados: x e y são inteiros a partir de 1; os demais, números não negativos."; return; }
+    msg.textContent = "";
+
+    var x = v.x, y = v.y;
+    var H = x * (y + 1), V = y * (x + 1), N = 2 * x * y + x + y;
+    var I = x * (y - 1) + y * (x - 1), B = 2 * x + 2 * y, C = (x + 1) * (y + 1);
+    var F = (x * x + x) + (y * y + y) - (y - x) * (y - x);
+    set("rH", inteiro(H)); set("rV", inteiro(V)); set("rN", inteiro(N));
+    set("rI", inteiro(I)); set("rB", inteiro(B)); set("rC", inteiro(C));
+    set("rF", inteiro(F) + (F === N ? " <span class=\"ok\">= N</span>" : " <span class=\"c\">≠ N</span>"));
+
+    var L = v.L, w = v.w / 1000, p = v.p / 1000, m = v.m / 100;
+    var comp = L * N, Ve = w * p * comp, Vc = p * w * w * C, Vr = Ve + Vc;
+    set("rComp", fmt(comp, 4) + " m");
+    set("rVe", vol(Ve)); set("rVc", "+ " + vol(Vc)); set("rVr", vol(Vr));
+    set("rVem", vol(Ve * (1 + m))); set("rVrm", vol(Vr * (1 + m)));
+    set("rDif", Vr > 0 ? fmt(Vc * 1000, 4) + " L (" + fmt(100 * Vc / Vr, 2) + "%)" : "—");
+    desenhar(x, y, L, w);
+  }
+
+  ids.forEach(function (k) { el[k].addEventListener("input", calcular); });
+  document.getElementById("exemplo").addEventListener("click", function () {
+    var ex = { x: "10", y: "8", L: "0,3", w: "10", p: "10", m: "10" };
+    ids.forEach(function (k) { el[k].value = ex[k]; });
+    calcular();
+  });
+  calcular();
+})();
+</script>
+</body>
+</html>
