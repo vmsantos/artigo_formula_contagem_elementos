@@ -1,0 +1,65 @@
+name: Lean
+
+on:
+  push:
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar elan (gerenciador de versões do Lean)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Baixar o cache compilado do Mathlib
+        run: lake exe cache get
+
+      - name: Compilar e verificar as provas
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.log
+
+      - name: Proibir provas incompletas
+        run: |
+          if grep -rnwE 'sorry|admit|native_decide' FormulaContagem FormulaContagem.lean; then
+            echo "::error::Encontrado sorry/admit/native_decide"; exit 1
+          fi
+          if grep -rnE '^\s*axiom ' FormulaContagem FormulaContagem.lean; then
+            echo "::error::Encontrado axiom"; exit 1
+          fi
+
+      - name: Listar axiomas usados
+        run: |
+          lake env lean Verificacao.lean 2>&1 | tee axiomas.log
+          if grep -qE 'sorryAx|ofReduceBool' axiomas.log; then
+            echo "::error::Prova depende de sorryAx ou ofReduceBool"; exit 1
+          fi
+          msg=$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' axiomas.log)
+          echo "::notice title=Axiomas::$msg"
+
+      - name: Mostrar erros de compilação como anotações
+        if: failure()
+        run: |
+          [ -f build.log ] || exit 0
+          awk '
+            function flush() { if (buf != "") { gsub(/%/, "%25", buf); print "::error::" buf; buf = "" } }
+            /^(error|warning): / { flush(); buf = $0; n = 1; next }
+            /^(✖|⚠|✔|info:|Some required|Build completed|error: build failed)/ { flush(); next }
+            buf != "" { if (n < 40) { buf = buf "%0A" $0; n++ } }
+            END { flush() }
+          ' build.log
