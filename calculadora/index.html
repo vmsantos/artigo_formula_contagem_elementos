@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calculadora de contagem e rejunte</title>
+<meta name="claude:search" content="Calculadora de uma página para grades retangulares de peças. Você digita quantas peças há na horizontal e na vertical, o lado da peça e as medidas da junta, e vê a contagem de juntas, o comprimento e o volume de rejunte com e sem os cruzamentos. Mostra um desenho da grade com juntas e cruzamentos coloridos. Também serve como calculadora de rejunte para azulejos e pisos.">
 <style>
   :root {
     --bg: #f7f7f5; --card: #ffffff; --txt: #1f2328; --sub: #5f6670;
     --borda: #d9dce1; --h: #1f8fd1; --v: #e08a1e; --junta: #1e9e8f; --cruz: #d9473f; --ok: #2e8b4e;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1419; --card: #171d24; --txt: #e8eaed; --sub: #9aa0a6; --borda: #2b333d;
+    :root:not([data-theme=light]) { --bg: #0f1419; --card: #171d24; --txt: #e8eaed; --sub: #9aa0a6; --borda: #2b333d;
             --h: #4fc3f7; --v: #ffb74d; --junta: #26a69a; --cruz: #ef5350; --ok: #81c784; }
   }
-  * { box-sizing: border-box; }
+  :root[data-theme=dark] { --bg: #0f1419; --card: #171d24; --txt: #e8eaed; --sub: #9aa0a6; --borda: #2b333d;
+            --h: #4fc3f7; --v: #ffb74d; --junta: #26a69a; --cruz: #ef5350; --ok: #81c784; }
+  * { box-sizing: border-box; min-width: 0; }
   body { margin: 0; background: var(--bg); color: var(--txt);
          font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
   main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -25,7 +28,7 @@
   h2 { font-size: 1rem; margin: 0 0 12px; color: var(--sub); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
   label { display: block; margin: 0 0 12px; font-size: .95rem; }
   label span { display: block; margin-bottom: 4px; }
-  input { width: 100%; padding: 8px 10px; font: inherit; color: var(--txt); background: var(--bg);
+  input { width: 100%; padding: 8px 10px; font: inherit; font-size: 16px; color: var(--txt); background: var(--bg);
           border: 1px solid var(--borda); border-radius: 8px; }
   input:focus { outline: 2px solid var(--h); outline-offset: 1px; }
   input.erro { border-color: var(--cruz); }
