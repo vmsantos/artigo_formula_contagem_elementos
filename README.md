@@ -24,9 +24,10 @@ Para uma grade com `x` colunas e `y` linhas:
 ```math
 N = x(y + 1) + y(x + 1) = 2xy + x + y \tag{1}
 ```
+Essa contagem é clássica. A mesma decomposição em palitos horizontais e verticais aparece na solução do problema 22 do AMC 8 de 2013, uma grade de `60 × 32` palitos [AoPS 2013]. Em teoria dos grafos, `N` é o número de arestas do grafo grade `P_{x+1} □ P_{y+1}`, que tem `2mn - m - n` arestas para `m = x + 1` e `n = y + 1` vértices por lado [MathWorld]. No caso quadrado, `N(n, n) = 2n(n + 1)` é a sequência A046092 da OEIS, cujo comentário a descreve como o número de arestas de uma grade `n × n` [OEIS A046092].
 
 ## 3. Derivação da Fórmula Original
-A fórmula proposta é:
+A expressão abaixo foi divulgada pela imprensa em 2025 com o nome de "fórmula Kessler". Segundo as matérias, ela foi criada por um estudante de 11 anos do Distrito Federal a partir de uma questão da OBMEP sobre palitos em quadrados, testada depois em retângulos e validada por professores do Departamento de Matemática da Universidade de Brasília [Correio Braziliense 2025; Metrópoles 2025; IME-USP 2025]. Até a data desta revisão, não encontramos publicação acadêmica dela. Este artigo parte dessa expressão:
 ```math
 F = [(x^2 + x) + (y^2 + y)] - (y - x)^2
 ```
@@ -130,6 +131,7 @@ Uma formalização em Lean 4 com a biblioteca Mathlib (diretório `lean/` deste 
 - **Seção 3.1**: a interpretação anterior ("`x^2 + x` são os palitos horizontais se cada quadrado fosse independente") não confere, pois `xy` quadrados independentes teriam `4xy` palitos. Foi substituída pela leitura com grades quadradas.
 - **Seção 4.1**: o modelo original foi mantido como estimativa, e o refinamento com os cruzamentos das juntas foi acrescentado. O valor com margem passou a ser escrito como `5,874 ≈ 5,87` litros.
 - **Seção 4.2**: `x` e `y` contam vãos, não vigas.
+- **Seções 2.2 e 3 e Referências**: acrescentadas as fontes da contagem clássica (AMC 8, MathWorld, OEIS) e da origem pública da forma `[(x^2 + x) + (y^2 + y)] - (y - x)^2`, a "fórmula Kessler" divulgada em 2025.
 - **Seção 4.3**: a versão anterior dava `L_total = a·b·(2·(X/a)·(Y/b) + X/a + Y/b) = 2XY + aY + bX`. A simplificação algébrica está certa, mas o fator `a·b` é uma área, e o resultado tem dimensão de área, não de comprimento: para um elemento `2 × 2` ele dá `16`, enquanto o perímetro é `8`. As duas expressões coincidem quando `a = b = 1`, o que explica por que o erro não aparece com elementos unitários.
 
 ## Referências
@@ -137,3 +139,9 @@ Uma formalização em Lean 4 com a biblioteca Mathlib (diretório `lean/` deste 
 - Engel, A. (1998). *Problem-Solving Strategies*. Springer.
 - de Moura, L., Ullrich, S. (2021). The Lean 4 Theorem Prover and Programming Language. *CADE-28*, Springer.
 - The mathlib Community (2020). The Lean Mathematical Library. *CPP 2020*, ACM.
+- [AoPS 2013] Art of Problem Solving. 2013 AMC 8 Problems/Problem 22. https://artofproblemsolving.com/wiki/index.php/2013_AMC_8_Problems/Problem_22 (acesso em 11/12/2026).
+- [MathWorld] Weisstein, E. W. Grid Graph. *MathWorld*, Wolfram Research. https://mathworld.wolfram.com/GridGraph.html (acesso em 11/12/2026).
+- [OEIS A046092] OEIS Foundation. A046092: 4 times triangular numbers, a(n) = 2n(n+1). *The On-Line Encyclopedia of Integer Sequences*. https://oeis.org/A046092 (acesso em 11/12/2026).
+- [Correio Braziliense 2025] O brasiliense de 11 anos que criou fórmula reconhecida por doutores da UnB. *Correio Braziliense*, Eu Estudante, ago. 2025. https://www.correiobraziliense.com.br/euestudante/educacao-basica/2025/08/7236101-o-brasiliense-de-11-anos-que-criou-formula-reconhecida-por-doutores-da-unb.html
+- [Metrópoles 2025] Menino de 11 anos cria fórmula matemática e impressiona especialistas. *Metrópoles*, 12 nov. 2025. https://www.metropoles.com/vida-e-estilo/menino-de-11-anos-cria-formula-matematica-e-impressiona-especialistas
+- [IME-USP 2025] Talento mirim da matemática visita o IME-USP. Instituto de Matemática e Estatística da USP, 10 dez. 2025. https://www.ime.usp.br/talento-mirim-da-matematica-visita-o-ime-usp/
