@@ -3,6 +3,11 @@
 ## Resumo
 Este artigo apresenta uma fórmula combinatória para calcular o número de elementos lineares (como palitos, juntas ou vigas) em estruturas retangulares compostas por quadrados unitários. A expressão `[(x^2 + x) + (y^2 + y)] - (y - x)^2` é derivada a partir de princípios básicos de contagem e simplificada para `x + y + 2xy`. Aplicações em construção civil (cálculo de rejunte, vigas e barras) são discutidas com rigor matemático. As identidades, as contagens e os exemplos numéricos foram verificados formalmente em Lean 4 com a biblioteca Mathlib.
 
+## Materiais complementares
+- **Calculadora**: [contagem de elementos e volume de rejunte](https://vmsantos.github.io/artigo_formula_contagem_elementos/calculadora/), com a estimativa da Seção 4.1, o refinamento com os cruzamentos e a margem de desperdício.
+- **Vídeo**: [demonstração visual em 42 segundos](manim/video/formula-contagem.mp4), feita com Manim; as cenas estão em [`manim/`](manim/).
+- **Formalização**: as provas em Lean 4 com a biblioteca Mathlib estão em [`lean/`](lean/).
+
 ## 1. Introdução
 Estruturas retangulares compostas por quadrados unitários aparecem em diversos contextos, como grades de palitos, revestimentos de azulejos e treliças. Este artigo deriva uma fórmula geral para contar o número de elementos lineares nessas estruturas, partindo de um caso específico (grade `5 × 4` de palitos) e generalizando para aplicações práticas. A fórmula é apresentada em sua forma original e simplificada, com demonstrações algébricas rigorosas.
 
